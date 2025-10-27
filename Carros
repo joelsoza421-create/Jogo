@@ -1,0 +1,110 @@
+index.html<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Jogo de Carro Simples</title>
+    <style>
+        body { display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #f0f0f0; }
+        canvas { border: 2px solid #333; background: #87CEEB; }
+        #score { font-size: 24px; text-align: center; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div>
+        <canvas id="gameCanvas" width="400" height="600"></canvas>
+        <div id="score">Pontuação: 0</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreDisplay = document.getElementById('score');
+
+        // Configurações do jogo
+        let car = { x: 175, y: 500, width: 50, height: 80, speed: 5 };
+        let obstacles = [];
+        let score = 0;
+        let gameRunning = true;
+
+        // Função para desenhar o carro
+        function drawCar() {
+            ctx.fillStyle = 'red';
+            ctx.fillRect(car.x, car.y, car.width, car.height);
+        }
+
+        // Função para desenhar obstáculos
+        function drawObstacles() {
+            ctx.fillStyle = 'orange';
+            obstacles.forEach(obstacle => {
+                ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+            });
+        }
+
+        // Função para mover obstáculos
+        function moveObstacles() {
+            obstacles.forEach(obstacle => {
+                obstacle.y += 3; // Velocidade de queda
+            });
+            // Remove obstáculos fora da tela
+            obstacles = obstacles.filter(obstacle => obstacle.y < canvas.height);
+        }
+
+        // Função para gerar novos obstáculos
+        function generateObstacle() {
+            if (Math.random() < 0.02) { // Probabilidade de gerar
+                obstacles.push({
+                    x: Math.random() * (canvas.width - 50),
+                    y: 0,
+                    width: 50,
+                    height: 50
+                });
+            }
+        }
+
+        // Função para detectar colisões
+        function checkCollision() {
+            obstacles.forEach(obstacle => {
+                if (car.x < obstacle.x + obstacle.width &&
+                    car.x + car.width > obstacle.x &&
+                    car.y < obstacle.y + obstacle.height &&
+                    car.y + car.height > obstacle.y) {
+                    gameRunning = false;
+                }
+            });
+        }
+
+        // Função principal do jogo
+        function gameLoop() {
+            if (!gameRunning) {
+                ctx.fillStyle = 'black';
+                ctx.font = '30px Arial';
+                ctx.fillText('Game Over!', 120, 300);
+                return;
+            }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawCar();
+            drawObstacles();
+            moveObstacles();
+            generateObstacle();
+            checkCollision();
+            score++;
+            scoreDisplay.textContent = `Pontuação: ${score}`;
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Controles do teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' && car.x > 0) {
+                car.x -= car.speed;
+            } else if (e.key === 'ArrowRight' && car.x < canvas.width - car.width) {
+                car.x += car.speed;
+            }
+        });
+
+        // Inicia o jogo
+        gameLoop();
+    </script>
+</body>
+</html>
